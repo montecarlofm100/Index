@@ -113,33 +113,44 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     let isCancelled = false;
 
     async function actualizarMetadatoCancion() {
-      // Intentar primero con endpoint rápido con timeout corto para no ralentizar móviles
-      const endpoint = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}&nocache=${Date.now()}`;
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-        const response = await fetch(endpoint, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (response.ok) {
-          const text = await response.text();
-          let cancion = '';
-          if (text && text.includes(',')) {
-            const partes = text.split(',');
-            if (partes.length >= 7) {
-              cancion = partes.slice(6).join(',').replace(/<\/?[^>]+(>|$)/g, '').trim();
+      const endpoints = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}&nocache=${Date.now()}`,
+        `https://corsproxy.io/?url=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 4000);
+          const response = await fetch(url, { signal: controller.signal });
+          clearTimeout(timeoutId);
+          if (response.ok) {
+            const text = await response.text();
+            const cleanText = text.replace(/<\/?[^>]+(>|$)/g, '');
+            let cancion = '';
+            if (cleanText.includes(',')) {
+              const partes = cleanText.split(',');
+              if (partes.length >= 7) {
+                cancion = partes.slice(6).join(',').trim();
+              }
+            } else if (cleanText.trim().length > 0 && !cleanText.includes('<html>')) {
+              cancion = cleanText.trim();
+            }
+
+            if (cancion && cancion.trim() !== '' && !isCancelled) {
+              setCurrentSongTitle(cancion.trim());
+              return;
             }
           }
-          if (cancion && cancion.trim() !== '' && !cancion.includes('<html>') && !isCancelled) {
-            setCurrentSongTitle(cancion.trim());
-          }
+        } catch {
+          // continue to next proxy
         }
-      } catch {
-        // En caso de fallo o timeout de red móvil, mantener el título actual sin bloquear
       }
     }
 
-    // Demorar 1.5s el primer chequeo para dar prioridad al render inicial en el celular
-    const firstTimer = setTimeout(actualizarMetadatoCancion, 1500);
+    // Demorar 1s el primer chequeo para dar prioridad al render inicial
+    const firstTimer = setTimeout(actualizarMetadatoCancion, 1000);
     const interval = setInterval(actualizarMetadatoCancion, 15000);
     return () => {
       isCancelled = true;
