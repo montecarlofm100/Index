@@ -49,6 +49,15 @@ export const FooterSection: React.FC<FooterSectionProps> = ({
               <span>Descargar APK</span>
             </a>
           )}
+          <a
+            href="/cupidoradio-netlify.zip"
+            className="hover:text-blue-400 transition-colors inline-flex items-center gap-1 font-semibold text-blue-400/90"
+            title="Descargar archivo ZIP listo para Netlify Drop"
+            download="cupidoradio-netlify.zip"
+          >
+            <Download className="w-3.5 h-3.5 text-blue-400" />
+            <span>ZIP para Netlify</span>
+          </a>
           {onOpenQRModal && (
             <button
               onClick={onOpenQRModal}

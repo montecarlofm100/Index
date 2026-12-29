@@ -42,6 +42,7 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const reconnectTimeoutRef = useRef<number | null>(null);
   const sleepTimerIntervalRef = useRef<number | null>(null);
   const wasPlayingRef = useRef<boolean>(false);
+  const failCountRef = useRef<number>(0);
 
   // Programs state with persistence
   const [programs, setPrograms] = useState<ProgramShow[]>(() => {
@@ -205,6 +206,7 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     const onPlaying = () => {
+      failCountRef.current = 0;
       setPlaybackState('playing');
       setErrorMessage(null);
       if ('mediaSession' in navigator) {
@@ -224,14 +226,29 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const onError = () => {
       console.warn('Audio streaming error encountered');
       if (wasPlayingRef.current) {
+        failCountRef.current += 1;
+        if (failCountRef.current >= 2) {
+          failCountRef.current = 0;
+          const currentIndex = availableStreams.findIndex(s => s.id === currentStream.id);
+          const nextIndex = (currentIndex + 1) % availableStreams.length;
+          const nextStream = availableStreams[nextIndex];
+          if (nextStream && nextStream.id !== currentStream.id) {
+            console.log('Switching to backup stream automatically:', nextStream.name);
+            setCurrentStream(nextStream);
+            localStorage.setItem(LOCAL_STORAGE_STREAM_KEY, nextStream.id);
+            setErrorMessage(`Señal principal interrumpida. Cambiando a ${nextStream.name}...`);
+          }
+        } else {
+          setErrorMessage('Reconectando automáticamente...');
+        }
+
         setPlaybackState('reconnecting');
-        setErrorMessage('Reconectando automáticamente...');
         if (reconnectTimeoutRef.current) clearTimeout(reconnectTimeoutRef.current);
         reconnectTimeoutRef.current = window.setTimeout(() => {
           if (wasPlayingRef.current) {
             play();
           }
-        }, 2000);
+        }, 2500);
       } else {
         setPlaybackState('error');
         setErrorMessage('No se pudo conectar con la señal en directo.');

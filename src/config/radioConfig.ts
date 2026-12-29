@@ -27,23 +27,23 @@ export const RADIO_CONFIG: RadioStationConfig = {
     website: "https://cupidoradio.netlify.app",
   },
   apkDownloadUrl: "https://raw.githubusercontent.com/cupidoradio/cupidoradio/refs/heads/main/cupidoradio.apk",
-  defaultStreamUrl: "https://s1.free-shoutcast.com/stream/18354",
+  defaultStreamUrl: "https://s1.free-shoutcast.com/stream/18318",
   backupStreams: [
     {
       id: "stream-cupido-main",
       name: "Cupido Radio (Señal Oficial HD)",
-      url: "https://s1.free-shoutcast.com/stream/18354",
+      url: "https://s1.free-shoutcast.com/stream/18318",
       bitrate: "128 kbps MP3 HD",
       format: "Shoutcast DNAS Directo",
-      description: "Transmisión oficial de Cupido Radio en alta definición 128 kbps estéreo sobre HTTPS seguro."
+      description: "Transmisión principal de Cupido Radio (18318)."
     },
     {
-      id: "stream-romantic-backup",
-      name: "Señal de Respaldo (Baladas Románticas)",
-      url: "https://stream.zeno.fm/f3wvbbqmdg8uv",
-      bitrate: "128 kbps MP3",
-      format: "Audio Estéreo",
-      description: "Señal de contingencia para baladas románticas en caso de corte o mantenimiento."
+      id: "stream-cupido-backup",
+      name: "Señal de Respaldo Free Stream (18354)",
+      url: "https://s1.free-shoutcast.com/stream/18354",
+      bitrate: "128 kbps MP3 HD",
+      format: "Shoutcast DNAS Respaldo",
+      description: "Señal de contingencia Free Stream (18354)."
     }
   ],
   programs: [
