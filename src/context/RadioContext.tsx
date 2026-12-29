@@ -114,10 +114,12 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     let isCancelled = false;
 
     async function actualizarMetadatoCancion() {
+      const targetUrl = 'https://s1.free-shoutcast.com:18318/7.html';
+
       const endpoints = [
-        `https://api.allorigins.win/raw?url=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}&nocache=${Date.now()}`,
-        `https://corsproxy.io/?url=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}`,
-        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://s1.free-shoutcast.com:18354/7.html')}`
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}&nocache=${Date.now()}`,
+        `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
       ];
 
       for (const url of endpoints) {

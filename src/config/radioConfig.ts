@@ -36,14 +36,6 @@ export const RADIO_CONFIG: RadioStationConfig = {
       bitrate: "128 kbps MP3 HD",
       format: "Shoutcast DNAS Directo",
       description: "Transmisión principal de Cupido Radio (18318)."
-    },
-    {
-      id: "stream-cupido-backup",
-      name: "Señal de Respaldo Free Stream (18354)",
-      url: "https://s1.free-shoutcast.com/stream/18354",
-      bitrate: "128 kbps MP3 HD",
-      format: "Shoutcast DNAS Respaldo",
-      description: "Señal de contingencia Free Stream (18354)."
     }
   ],
   programs: [
